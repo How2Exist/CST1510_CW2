@@ -17,8 +17,6 @@ from features.data.session_store import (
 
 st.title("✏️ Manage Data")
 st.caption("Changes are kept for this session only and are never written to disk.")
-
-# One-shot feedback that must survive st.rerun()
 flash = st.session_state.pop("manage_flash", None)
 if flash:
     (st.success if flash[0] else st.error)(flash[1])
@@ -33,7 +31,6 @@ tab_edit, tab_cols, tab_import, tab_ds = st.tabs(
     ["Edit rows", "Columns", "Import CSV", "Datasets"]
 )
 
-# ---- Import -----------------------------------------------------------------
 with tab_import:
     st.write(f"Upload a `.csv` file (max {MAX_UPLOAD_MB} MB). It's only visible to you.")
     up_key = st.session_state.setdefault("upload_nonce", 0)
@@ -54,7 +51,7 @@ with tab_import:
                 ds_name = custom_name.strip() or file.name.rsplit(".", 1)[0]
                 ok, msg = add_dataset(ds_name, new_df, overwrite=overwrite)
                 if ok:
-                    st.session_state["upload_nonce"] += 1  # resets the uploader
+                    st.session_state["upload_nonce"] += 1
                 flash_and_rerun(ok, msg) if ok else st.error(msg)
 
 if not list_names():
@@ -65,10 +62,8 @@ if not list_names():
             flash_and_rerun(*restore_default())
     st.stop()
 
-# ---- Dataset picker (shared by the other tabs) ----------------------------------
 name = dataset_selectbox("Dataset to work on", key="manage_dataset")
 original = get_dataset(name)
-# Bumping this resets the data_editor widget (after save / discard / schema change)
 version = st.session_state.setdefault(f"ver_{name}", 0)
 
 
@@ -76,7 +71,6 @@ def bump():
     st.session_state[f"ver_{name}"] = version + 1
 
 
-# ---- Edit rows ----------------------------------------------------------------
 with tab_edit:
     st.write("Edit cells directly, add rows with the **+** row at the bottom, "
              "and delete rows by ticking them on the left and pressing Delete.")
@@ -98,7 +92,6 @@ with tab_edit:
         st.rerun()
     b3.caption("● Unsaved changes" if dirty else "No unsaved changes")
 
-# ---- Columns ------------------------------------------------------------------
 with tab_cols:
     if dirty:
         st.warning("You have unsaved row edits. Save or discard them before changing "
@@ -151,7 +144,6 @@ with tab_cols:
                 bump()
                 flash_and_rerun(True, f"Dropped {len(to_drop)} column(s).")
 
-# ---- Datasets -------------------------------------------------------------------
 with tab_ds:
     st.markdown(f"**Current dataset:** `{name}`  ·  {len(original):,} rows × {original.shape[1]} columns")
 

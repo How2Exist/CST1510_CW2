@@ -14,8 +14,6 @@ def _switch_mode():
 _, centre, _ = st.columns([1, 1.2, 1])
 with centre:
     st.title("📊 Data Hub")
-
-    # One-shot message (e.g. "Account created") carried over from a mode switch.
     notice = st.session_state.pop("auth_notice", None)
     if notice:
         st.success(notice)

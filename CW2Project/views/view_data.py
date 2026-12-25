@@ -16,7 +16,6 @@ if name is None:
 df = get_dataset(name)
 columns = list(df.columns)
 
-# ---- controls -------------------------------------------------------------
 c1, c2, c3 = st.columns([2, 1, 3])
 sort_col = c1.selectbox("Sort by", ["(original order)"] + columns, key="view_sort")
 order = c2.radio("Order", ["Ascending", "Descending"], key="view_order", horizontal=False)
@@ -55,7 +54,6 @@ if sort_col != "(original order)":
 if shown_cols:
     filtered = filtered[shown_cols]
 
-# ---- output ---------------------------------------------------------------
 m1, m2, m3 = st.columns(3)
 m1.metric("Rows shown", f"{len(filtered):,}", delta=f"of {len(df):,}", delta_color="off")
 m2.metric("Columns shown", len(filtered.columns), delta=f"of {len(columns)}", delta_color="off")
@@ -67,7 +65,6 @@ m3.download_button(
     width="stretch",
 )
 
-# Fixed height => the table scrolls inside itself instead of stretching the page.
 st.dataframe(filtered, height=420, width="stretch", hide_index=True)
 
 with st.expander("Summary statistics (count, min, max, mean, ...)"):

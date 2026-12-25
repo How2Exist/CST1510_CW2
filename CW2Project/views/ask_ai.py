@@ -11,7 +11,6 @@ if name is None:
     st.info("No datasets yet. Import one on the **Manage Data** page.")
     st.stop()
 
-# Per-session chat memory. Cleared on logout together with everything else.
 history: list[dict] = st.session_state.setdefault("chat_history", [])
 
 top_l, top_r = st.columns([4, 1])
@@ -34,11 +33,10 @@ if prompt := st.chat_input("Ask a question about your data..."):
         placeholder = st.empty()
         placeholder.markdown("*Thinking...*")
         try:
-            # Rebuilt every turn so edits / dataset switches are picked up.
             reply = ask(history, build_data_context(name, get_dataset(name)))
         except RuntimeError as exc:
             placeholder.error(str(exc))
-            history.pop()  # don't keep an unanswered prompt in memory
+            history.pop()
         else:
             placeholder.markdown(reply)
             history.append({"role": "assistant", "content": reply})
