@@ -1,0 +1,16 @@
+# Root: ignore everything except the project and this file
+/*
+!/.gitignore
+!/CW2Project/
+
+# Inside the project (and anywhere else)
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+.env
+.venv/
+practice/
+CW2Project/.streamlit/secrets.toml
+*.db
+**/DATA/users.txt
